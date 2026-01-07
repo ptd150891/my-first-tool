@@ -1,0 +1,47 @@
+import subprocess
+import os
+
+def create_video_from_image_audio(image_path, audio_path, output_path):
+    # Check if input files exist
+    if not os.path.exists(image_path):
+        print(f"Error: Image file not found at {image_path}")
+        return
+    if not os.path.exists(audio_path):
+        print(f"Error: Audio file not found at {audio_path}")
+        return
+
+    # Full FFmpeg command arguments
+    command = [
+        'ffmpeg',
+        '-y',                 # Overwrite output file if it exists
+        '-loop', '1',         # Loop the image indefinitely
+        '-i', image_path,     # Input image
+        '-i', audio_path,     # Input audio
+        '-c:v', 'libx264',    # Video Codec (H.264)
+        '-tune', 'stillimage',# Optimize for still images
+        '-c:a', 'aac',        # Audio Codec
+        '-b:a', '192k',       # Audio bitrate
+        '-pix_fmt', 'yuv420p',# Pixel format for better compatibility
+        '-shortest',          # Finish video when the shortest input (audio) ends
+        output_path           # Output file path
+    ]
+
+    try:
+        print("Processing video... please wait...")
+        # Execute the command
+        subprocess.run(command, check=True)
+        print(f"✅ Success! Video saved at: {output_path}")
+    except subprocess.CalledProcessError as e:
+        print("❌ An error occurred during processing.")
+        print(e)
+    except FileNotFoundError:
+        print("❌ Error: FFmpeg is not installed or not in PATH. Please install FFmpeg.")
+
+# --- CONFIGURATION ---
+if __name__ == "__main__":
+    # Define file paths here
+    image_file = "input.jpg"      # Replace with your image filename
+    audio_file = "input.mp3"      # Replace with your audio filename
+    output_file = "video_output.mp4"
+
+    create_video_from_image_audio(image_file, audio_file, output_file)
